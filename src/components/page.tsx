@@ -1,0 +1,79 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
+
+export function PageHeader({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 print:hidden">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      </div>
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+    </div>
+  );
+}
+
+export function Panel({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div className={cn("rounded-2xl border bg-card shadow-card", className)}>{children}</div>
+  );
+}
+
+export function Field({
+  label,
+  htmlFor,
+  className,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cn("grid gap-1.5", className)}>
+      <Label htmlFor={htmlFor}>{label}</Label>
+      {children}
+    </div>
+  );
+}
+
+export function EmptyRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="px-4 py-12 text-center text-sm text-muted-foreground">
+        {children}
+      </td>
+    </tr>
+  );
+}
+
+const TONES = {
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning-foreground",
+  danger: "bg-destructive-soft text-destructive",
+  info: "bg-primary-soft text-primary",
+  muted: "bg-muted text-muted-foreground",
+} as const;
+
+export function Pill({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold",
+        TONES[tone],
+      )}
+    >
+      {children}
+    </span>
+  );
+}
