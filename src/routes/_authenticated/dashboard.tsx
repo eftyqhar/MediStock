@@ -310,7 +310,7 @@ function Dashboard() {
           <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
             <Zap className="size-5 text-primary" /> Quick Actions
           </h2>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Button asChild variant="ghost" className="h-24 flex-col gap-2 rounded-xl bg-primary-soft text-foreground hover:bg-primary-soft/70">
               <Link to="/pos">
                 <ShoppingCart className="size-7! text-primary" /> New Sale

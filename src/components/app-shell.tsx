@@ -10,6 +10,7 @@ import {
   Home,
   LayoutGrid,
   LogOut,
+  Menu,
   Pill,
   Search,
   Settings,
@@ -65,7 +66,7 @@ const NAV = [
 
 function AppSidebar() {
   const { role } = useAuth();
-  const { state } = useSidebar();
+  const { state, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (s) => s.location.pathname });
 
@@ -86,7 +87,7 @@ function AppSidebar() {
                   tooltip={item.title}
                   className="h-11 gap-3 rounded-lg px-3 text-[15px] font-medium text-sidebar-foreground/85 data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground"
                 >
-                  <Link to={item.to}>
+                  <Link to={item.to} onClick={() => setOpenMobile(false)}>
                     <item.icon className="size-5" />
                     <span>{item.title}</span>
                   </Link>
@@ -184,8 +185,8 @@ function TopBar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-card px-4 print:hidden">
-      <SidebarTrigger className="size-9" />
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card px-3 sm:h-16 sm:gap-3 sm:px-4 print:hidden">
+      <SidebarTrigger className="size-9 shrink-0" />
       <form onSubmit={onSearch} className="relative min-w-0 max-w-md flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -193,10 +194,10 @@ function TopBar() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search medicine…"
           aria-label="Search medicine"
-          className="h-10 rounded-xl border-transparent bg-muted pl-9"
+          className="h-9 rounded-xl border-transparent bg-muted pl-9 text-sm sm:h-10"
         />
       </form>
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <Alerts />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -231,6 +232,51 @@ function TopBar() {
   );
 }
 
+function MobileBottomNav() {
+  const { role } = useAuth();
+  const { setOpenMobile } = useSidebar();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const quickItems = [
+    { title: "Home", to: "/dashboard", icon: Home },
+    { title: "POS", to: "/pos", icon: ShoppingCart },
+    { title: "Medicines", to: "/medicines", icon: Pill },
+    { title: "Sales", to: "/sales", icon: FileText },
+  ];
+
+  if (!role) return null;
+
+  return (
+    <nav
+      aria-label="Mobile quick navigation"
+      className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t bg-card/95 px-1 backdrop-blur md:hidden print:hidden"
+    >
+      {quickItems.map((item) => {
+        const active = path === item.to || path.startsWith(item.to + "/");
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-colors ${
+              active ? "text-primary font-semibold" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <item.icon className="size-5" />
+            <span className="truncate">{item.title}</span>
+          </Link>
+        );
+      })}
+      <button
+        type="button"
+        onClick={() => setOpenMobile(true)}
+        className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+      >
+        <Menu className="size-5" />
+        <span>More</span>
+      </button>
+    </nav>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
@@ -238,8 +284,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AppSidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar />
-          <main className="flex-1 p-4 md:p-6 print:p-0">{children}</main>
+          <main className="flex-1 p-3 pb-20 sm:p-4 sm:pb-20 md:p-6 md:pb-6 print:p-0">{children}</main>
         </div>
+        <MobileBottomNav />
       </div>
     </SidebarProvider>
   );

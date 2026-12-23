@@ -205,13 +205,15 @@ async function fetchFileDb(): Promise<Record<StoreName, Row[]> | null> {
   }
 }
 
-async function saveFileDb(snapshot: Record<StoreName, Row[]>): Promise<void> {
+let fileApiAvailable = false;
+
+async function saveFileDb(stores: Record<string, Row[]>): Promise<void> {
   if (!canUseFileApi()) return;
   try {
     await fetch("/api/offline-db", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(snapshot),
+      body: JSON.stringify({ stores }),
     });
   } catch {
     // Fallback to IndexedDB only if local server endpoint is unavailable
@@ -224,22 +226,20 @@ async function ensureDb(): Promise<Record<StoreName, Row[]>> {
 
   initPromise = (async () => {
     let db = createEmptyDb();
-    const hasIdb = typeof indexedDB !== "undefined";
-    if (hasIdb) {
-      idbInstance = await openIdb();
-    }
-
     const fileData = await fetchFileDb();
+
     if (fileData) {
+      fileApiAvailable = true;
       db = fileData;
-      if (idbInstance) {
-        await writeStoresToIdb(idbInstance, [...STORE_NAMES], db);
+    } else {
+      const hasIdb = typeof indexedDB !== "undefined";
+      if (hasIdb) {
+        idbInstance = await openIdb();
+        const loaded = await Promise.all(STORE_NAMES.map((name) => readAllFromStore(idbInstance!, name)));
+        STORE_NAMES.forEach((name, idx) => {
+          db[name] = loaded[idx] ?? [];
+        });
       }
-    } else if (idbInstance) {
-      const loaded = await Promise.all(STORE_NAMES.map((name) => readAllFromStore(idbInstance!, name)));
-      STORE_NAMES.forEach((name, idx) => {
-        db[name] = loaded[idx] ?? [];
-      });
     }
 
     const meta = db._meta.find((m) => m.id === "state");
@@ -261,6 +261,7 @@ async function ensureDb(): Promise<Record<StoreName, Row[]>> {
     }
 
     if (!fileData && canUseFileApi()) {
+      fileApiAvailable = true;
       await saveFileDb(db);
     }
 
@@ -273,19 +274,16 @@ async function ensureDb(): Promise<Record<StoreName, Row[]>> {
 
 function persist(stores: StoreName[]): Promise<void> {
   if (!memoryDb) return Promise.resolve();
-  const fullSnapshot = {} as Record<StoreName, Row[]>;
-  for (const s of STORE_NAMES) {
-    fullSnapshot[s] = memoryDb[s].map((r) => ({ ...r }));
-  }
-  const idbSnapshot = {} as Record<StoreName, Row[]>;
+  const dirtySnapshot = {} as Record<StoreName, Row[]>;
   for (const s of stores) {
-    idbSnapshot[s] = fullSnapshot[s];
+    dirtySnapshot[s] = memoryDb[s].map((r) => ({ ...r }));
   }
   persistQueue = persistQueue.then(async () => {
-    if (idbInstance) {
-      await writeStoresToIdb(idbInstance, stores, idbSnapshot);
+    if (fileApiAvailable) {
+      await saveFileDb(dirtySnapshot);
+    } else if (idbInstance) {
+      await writeStoresToIdb(idbInstance, stores, dirtySnapshot);
     }
-    await saveFileDb(fullSnapshot);
   });
   return persistQueue;
 }

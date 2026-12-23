@@ -65,6 +65,8 @@ npm run dev
 
 Open **http://localhost:8080/** in your browser.
 
+> **Full Documentation:** See **[USER_MANUAL.md](USER_MANUAL.md)** for complete setup instructions, role permissions, POS/FEFO workflows, inventory & batch management, backup/restore, and troubleshooting.
+
 > **Windows PowerShell note:** If `npm` is blocked by execution policy (`npm.ps1 cannot be loaded`), run `npm.cmd install` and `npm.cmd run dev` instead.
 
 ### First-Time Setup

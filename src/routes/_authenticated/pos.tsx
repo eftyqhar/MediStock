@@ -129,15 +129,14 @@ function PointOfSale() {
             <ScanLine className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={searchRef}
-              autoFocus
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               placeholder="Search medicine or scan barcode"
               aria-label="Search medicine or scan barcode"
-              className="h-12 pl-10 text-base"
+              className="h-11 pl-10 text-base sm:h-12"
             />
           </form>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
             {(results?.rows ?? []).map((m) => (
               <button
                 key={m.id}
@@ -180,8 +179,8 @@ function PointOfSale() {
                   </div>
                   <div className="shrink-0 font-bold">{money(lineTotal(l))}</div>
                 </div>
-                <div className="mt-2 flex items-center gap-2">
-                  <Button variant="outline" size="icon" className="size-8" aria-label={`Decrease ${l.name}`} onClick={() => update(l.medicineId, { quantity: l.quantity - 1 })}>
+                <div className="mt-2 flex items-center gap-1.5 sm:gap-2">
+                  <Button variant="outline" size="icon" className="size-9 sm:size-8" aria-label={`Decrease ${l.name}`} onClick={() => update(l.medicineId, { quantity: l.quantity - 1 })}>
                     <Minus className="size-4" />
                   </Button>
                   <Input
@@ -191,9 +190,9 @@ function PointOfSale() {
                     value={l.quantity}
                     aria-label={`Quantity of ${l.name}`}
                     onChange={(e) => update(l.medicineId, { quantity: num(e.target.value) })}
-                    className="h-8 w-16 text-center"
+                    className="h-9 w-14 text-center sm:h-8 sm:w-16"
                   />
-                  <Button variant="outline" size="icon" className="size-8" aria-label={`Increase ${l.name}`} onClick={() => update(l.medicineId, { quantity: l.quantity + 1 })}>
+                  <Button variant="outline" size="icon" className="size-9 sm:size-8" aria-label={`Increase ${l.name}`} onClick={() => update(l.medicineId, { quantity: l.quantity + 1 })}>
                     <Plus className="size-4" />
                   </Button>
                   <Input
@@ -201,12 +200,12 @@ function PointOfSale() {
                     min={0}
                     step="0.01"
                     value={l.discount || ""}
-                    placeholder="Discount ৳"
+                    placeholder="Disc ৳"
                     aria-label={`Discount on ${l.name}`}
                     onChange={(e) => update(l.medicineId, { discount: num(e.target.value) })}
-                    className="h-8 min-w-0 flex-1"
+                    className="h-9 min-w-0 flex-1 sm:h-8"
                   />
-                  <Button variant="ghost" size="icon" className="size-8" aria-label={`Remove ${l.name}`} onClick={() => setCart((c) => c.filter((x) => x.medicineId !== l.medicineId))}>
+                  <Button variant="ghost" size="icon" className="size-9 sm:size-8" aria-label={`Remove ${l.name}`} onClick={() => setCart((c) => c.filter((x) => x.medicineId !== l.medicineId))}>
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
                 </div>

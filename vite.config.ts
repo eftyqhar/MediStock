@@ -54,7 +54,7 @@ function getSqliteDb(): DatabaseSync {
   if (metaCount.cnt === 0 && fs.existsSync(LEGACY_JSON_FILE)) {
     try {
       const legacy = JSON.parse(fs.readFileSync(LEGACY_JSON_FILE, "utf8")) as Record<string, Array<{ id: string }>>;
-      writeAllStores(db, legacy);
+      writeStores(db, legacy);
       fs.unlinkSync(LEGACY_JSON_FILE);
     } catch {
       // Ignore legacy migration errors
@@ -78,10 +78,11 @@ function readAllStores(db: DatabaseSync): { exists: boolean; data: Record<string
   return { exists: true, data };
 }
 
-function writeAllStores(db: DatabaseSync, snapshot: Record<string, Array<{ id: string }>>) {
+function writeStores(db: DatabaseSync, snapshot: Record<string, Array<{ id: string }>>, storeNames: readonly string[] = STORE_NAMES) {
   db.exec("BEGIN IMMEDIATE;");
   try {
-    for (const table of STORE_NAMES) {
+    for (const table of storeNames) {
+      if (!STORE_NAMES.includes(table as (typeof STORE_NAMES)[number])) continue;
       db.exec(`DELETE FROM "${table}";`);
       const rows = snapshot[table];
       if (Array.isArray(rows) && rows.length > 0) {
@@ -120,8 +121,14 @@ function attachOfflineDbMiddleware(middlewares: {
             chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
           }
           const body = Buffer.concat(chunks).toString("utf8");
-          const parsed = JSON.parse(body) as Record<string, Array<{ id: string }>>;
-          writeAllStores(db, parsed);
+          const parsed = JSON.parse(body) as {
+            stores?: Record<string, Array<{ id: string }>>;
+          } & Record<string, Array<{ id: string }>>;
+          if (parsed.stores && typeof parsed.stores === "object") {
+            writeStores(db, parsed.stores, Object.keys(parsed.stores));
+          } else {
+            writeStores(db, parsed);
+          }
           res.statusCode = 200;
           res.setHeader("Content-Type", "application/json");
           res.end(JSON.stringify({ ok: true }));
@@ -153,6 +160,16 @@ function offlineFileDbPlugin(): Plugin {
 export default defineConfig({
   vite: {
     plugins: [offlineFileDbPlugin()],
+    optimizeDeps: {
+      include: [
+        "lucide-react",
+        "recharts",
+        "date-fns",
+        "zod",
+        "@tanstack/react-router",
+        "@tanstack/react-query",
+      ],
+    },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
