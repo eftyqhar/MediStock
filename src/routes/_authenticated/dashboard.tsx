@@ -31,6 +31,7 @@ import { RouteError, RouteNotFound } from "@/components/route-states";
 import bannerImg from "@/assets/medistock-banner.jpg";
 import { fmtDate, fmtDateTime, money } from "@/lib/format";
 import { pageHead } from "@/lib/head";
+import { useLang } from "@/lib/i18n";
 import { dashboardQuery } from "@/lib/queries";
 import { canManage } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -92,6 +93,7 @@ function StatCard({
 
 function Dashboard() {
   const { user, role } = Route.useRouteContext();
+  const { t: tr } = useLang();
   const { data } = useSuspenseQuery(dashboardQuery());
   const [days, setDays] = useState("7");
   const manage = canManage(role);
@@ -131,9 +133,11 @@ function Dashboard() {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">
-            Welcome back, <span className="font-semibold">{user.name}!</span>
+            {tr("Welcome back,", "স্বাগতম,")} <span className="font-semibold">{user.name}!</span>
           </h1>
-          <p className="mt-1 text-muted-foreground">Here's what's happening at your pharmacy today. 👋</p>
+          <p className="mt-1 text-muted-foreground">
+            {tr("Here's what's happening at your pharmacy today. 👋", "আজ আপনার ফার্মেসির সারসংক্ষেপ। 👋")}
+          </p>
         </div>
         <div className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm font-semibold">
           <CalendarDays className="size-4" />
@@ -142,12 +146,12 @@ function Dashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard tone="blue" icon={PillIcon} label="Total Medicines" value={data.stats.total_medicines.toLocaleString()} />
-        <StatCard tone="green" icon={ShoppingCart} label="Today's Sales" value={money(data.stats.today_sales)} />
-        <StatCard tone="purple" icon={CircleDollarSign} label="Monthly Revenue" value={money(data.stats.month_revenue)} />
-        <StatCard tone="red" icon={AlertTriangle} label="Low Stock Alerts" value={String(data.stats.low_stock)}>
+        <StatCard tone="blue" icon={PillIcon} label={tr("Total Medicines", "মোট ওষুধ")} value={data.stats.total_medicines.toLocaleString()} />
+        <StatCard tone="green" icon={ShoppingCart} label={tr("Today's Sales", "আজকের বিক্রয়")} value={money(data.stats.today_sales)} />
+        <StatCard tone="purple" icon={CircleDollarSign} label={tr("Monthly Revenue", "মাসিক আয়")} value={money(data.stats.month_revenue)} />
+        <StatCard tone="red" icon={AlertTriangle} label={tr("Low Stock Alerts", "কম স্টক সতর্কতা")} value={String(data.stats.low_stock)}>
           <Link to={alertsTo} className="ml-auto flex shrink-0 items-center gap-1 self-end text-sm font-semibold text-destructive">
-            View All <ArrowRight className="size-4" />
+            {tr("View All", "সব দেখুন")} <ArrowRight className="size-4" />
           </Link>
         </StatCard>
       </div>
@@ -156,15 +160,15 @@ function Dashboard() {
         <Panel className="p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <BarChart3 className="size-5 text-primary" /> Sales Overview
+              <BarChart3 className="size-5 text-primary" /> {tr("Sales Overview", "বিক্রয়ের সারসংক্ষেপ")}
             </h2>
             <Select value={days} onValueChange={setDays}>
               <SelectTrigger className="w-36" aria-label="Chart range">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="7">Last 7 Days</SelectItem>
-                <SelectItem value="30">Last 30 Days</SelectItem>
+                <SelectItem value="7">{tr("Last 7 Days", "গত ৭ দিন")}</SelectItem>
+                <SelectItem value="30">{tr("Last 30 Days", "গত ৩০ দিন")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -206,10 +210,10 @@ function Dashboard() {
         <Panel>
           <div className="flex items-center justify-between gap-3 p-5 pb-3">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <Receipt className="size-5 text-primary" /> Recent Transactions
+              <Receipt className="size-5 text-primary" /> {tr("Recent Transactions", "সাম্প্রতিক লেনদেন")}
             </h2>
             <Link to="/sales" className="flex items-center gap-1 text-sm font-semibold text-primary">
-              View All <ArrowRight className="size-4" />
+              {tr("View All", "সব দেখুন")} <ArrowRight className="size-4" />
             </Link>
           </div>
           <div className="overflow-x-auto">
@@ -217,17 +221,17 @@ function Dashboard() {
               <thead className="bg-muted/60 text-left text-xs font-semibold text-muted-foreground">
                 <tr>
                   <th className="px-5 py-2">#</th>
-                  <th className="px-2 py-2">Type</th>
-                  <th className="px-2 py-2">Details</th>
-                  <th className="px-2 py-2">Amount</th>
-                  <th className="px-5 py-2">Date</th>
+                  <th className="px-2 py-2">{tr("Type", "ধরন")}</th>
+                  <th className="px-2 py-2">{tr("Details", "বিবরণ")}</th>
+                  <th className="px-2 py-2">{tr("Amount", "পরিমাণ")}</th>
+                  <th className="px-5 py-2">{tr("Date", "তারিখ")}</th>
                 </tr>
               </thead>
               <tbody>
                 {transactions.length === 0 && (
                   <tr>
                     <td colSpan={5} className="px-5 py-10 text-center text-muted-foreground">
-                      No transactions yet. Your first sale will show up here.
+                      {tr("No transactions yet. Your first sale will show up here.", "এখনো কোনো লেনদেন নেই। আপনার প্রথম বিক্রয় এখানে দেখা যাবে।")}
                     </td>
                   </tr>
                 )}
@@ -264,14 +268,14 @@ function Dashboard() {
         <Panel className="p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <AlertTriangle className="size-5 text-destructive" /> Stock Alerts
+              <AlertTriangle className="size-5 text-destructive" /> {tr("Stock Alerts", "স্টক সতর্কতা")}
             </h2>
             <Link to={alertsTo} className="flex items-center gap-1 text-sm font-semibold text-destructive">
-              View All <ArrowRight className="size-4" />
+              {tr("View All", "সব দেখুন")} <ArrowRight className="size-4" />
             </Link>
           </div>
           {data.low.length === 0 && data.expiring.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted-foreground">No stock alerts right now.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">{tr("No stock alerts right now.", "এই মুহূর্তে কোনো স্টক সতর্কতা নেই।")}</p>
           )}
           <ul className="divide-y">
             {data.low.map((m) => (
@@ -281,9 +285,9 @@ function Dashboard() {
                 </span>
                 <div className="min-w-0">
                   <div className="truncate font-semibold">{m.name}</div>
-                  <div className="text-xs text-destructive">Only {m.stock} pcs left</div>
+                  <div className="text-xs text-destructive">{tr(`Only ${m.stock} pcs left`, `মাত্র ${m.stock}টি বাকি`)}</div>
                 </div>
-                <Pill tone="danger">Low Stock</Pill>
+                <Pill tone="danger">{tr("Low Stock", "স্টক কম")}</Pill>
               </li>
             ))}
             {data.expiring.map((b) => {
@@ -296,10 +300,10 @@ function Dashboard() {
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{b.medicines?.name}</div>
                     <div className="text-xs text-destructive">
-                      {expired ? "Expired on" : "Expires on"}: {fmtDate(b.expiry_date)}
+                      {expired ? tr("Expired on", "মেয়াদ শেষ হয়েছে") : tr("Expires on", "মেয়াদ শেষ হবে")}: {fmtDate(b.expiry_date)}
                     </div>
                   </div>
-                  <Pill tone={expired ? "danger" : "warning"}>{expired ? "Expired" : "Expiring Soon"}</Pill>
+                  <Pill tone={expired ? "danger" : "warning"}>{expired ? tr("Expired", "মেয়াদোত্তীর্ণ") : tr("Expiring Soon", "মেয়াদ আসন্ন")}</Pill>
                 </li>
               );
             })}
@@ -308,24 +312,24 @@ function Dashboard() {
 
         <Panel className="p-5">
           <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
-            <Zap className="size-5 text-primary" /> Quick Actions
+            <Zap className="size-5 text-primary" /> {tr("Quick Actions", "দ্রুত কাজ")}
           </h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Button asChild variant="ghost" className="h-24 flex-col gap-2 rounded-xl bg-primary-soft text-foreground hover:bg-primary-soft/70">
               <Link to="/pos">
-                <ShoppingCart className="size-7! text-primary" /> New Sale
+                <ShoppingCart className="size-7! text-primary" /> {tr("New Sale", "নতুন বিক্রয়")}
               </Link>
             </Button>
             {manage && (
               <>
                 <Button asChild variant="ghost" className="h-24 flex-col gap-2 rounded-xl bg-success-soft text-foreground hover:bg-success-soft/70">
                   <Link to="/medicines">
-                    <PlusCircle className="size-7! text-success" /> Add Medicine
+                    <PlusCircle className="size-7! text-success" /> {tr("Add Medicine", "ওষুধ যোগ করুন")}
                   </Link>
                 </Button>
                 <Button asChild variant="ghost" className="h-24 flex-col gap-2 rounded-xl bg-info-soft text-foreground hover:bg-info-soft/70">
                   <Link to="/purchases">
-                    <Package className="size-7! text-info" /> New Purchase
+                    <Package className="size-7! text-info" /> {tr("New Purchase", "নতুন ক্রয়")}
                   </Link>
                 </Button>
               </>
@@ -333,7 +337,7 @@ function Dashboard() {
           </div>
           <Button asChild variant="ghost" className="mt-2 h-14 w-full gap-3 rounded-xl bg-warning-soft text-base font-semibold text-foreground hover:bg-warning-soft/70">
             <Link to="/customers">
-              <UserPlus className="size-6! text-warning" /> Add Customer
+              <UserPlus className="size-6! text-warning" /> {tr("Add Customer", "কাস্টমার যোগ করুন")}
             </Link>
           </Button>
         </Panel>
@@ -350,15 +354,15 @@ function Dashboard() {
               Medi<span className="text-[#2fd3a7]">Stock</span>
             </div>
             <div className="mt-1 text-lg font-bold leading-snug text-white">
-              Smart Pharmacy.
+              {tr("Smart Pharmacy.", "স্মার্ট ফার্মেসি।")}
               <br />
-              Smarter Management.
+              {tr("Smarter Management.", "স্মার্টার ম্যানেজমেন্ট।")}
             </div>
-            <div className="mt-2 text-sm text-white/80">Manage • Track • Grow</div>
+            <div className="mt-2 text-sm text-white/80">{tr("Manage • Track • Grow", "পরিচালনা • ট্র্যাকিং • উন্নতি")}</div>
             {manage && (
               <Button asChild variant="secondary" size="sm" className="mt-4 rounded-full bg-white text-foreground hover:bg-white/90">
                 <Link to="/reports">
-                  View Reports <ArrowRight className="size-4" />
+                  {tr("View Reports", "রিপোর্ট দেখুন")} <ArrowRight className="size-4" />
                 </Link>
               </Button>
             )}

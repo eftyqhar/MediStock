@@ -8,6 +8,7 @@ import {
   ChevronDown,
   FileText,
   Home,
+  Languages,
   LayoutGrid,
   LogOut,
   Menu,
@@ -46,6 +47,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
 import { offlineDb } from "@/lib/offline-db";
+import { NAV_BN, ROLE_BN, useLang } from "@/lib/i18n";
 import { ADMINS, ALL_STAFF, MANAGERS, ROLE_LABEL, canManage } from "@/lib/roles";
 import { statsQuery } from "@/lib/queries";
 
@@ -66,6 +68,7 @@ const NAV = [
 
 function AppSidebar() {
   const { role } = useAuth();
+  const { t, isBn } = useLang();
   const { state, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -84,12 +87,12 @@ function AppSidebar() {
                 <SidebarMenuButton
                   asChild
                   isActive={active}
-                  tooltip={item.title}
+                  tooltip={isBn ? (NAV_BN[item.to] ?? item.title) : item.title}
                   className="h-11 gap-3 rounded-lg px-3 text-[15px] font-medium text-sidebar-foreground/85 data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground"
                 >
                   <Link to={item.to} onClick={() => setOpenMobile(false)}>
                     <item.icon className="size-5" />
-                    <span>{item.title}</span>
+                    <span>{isBn ? (NAV_BN[item.to] ?? item.title) : item.title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -110,9 +113,9 @@ function AppSidebar() {
                 strokeLinejoin="round"
               />
             </svg>
-            Healthy Community
+            {t("Healthy Community", "সুস্থ সমাজ")}
             <br />
-            Our Priority
+            {t("Our Priority", "আমাদের অগ্রাধিকার")}
           </div>
         </SidebarFooter>
       )}
@@ -122,18 +125,19 @@ function AppSidebar() {
 
 function Alerts() {
   const { role } = useAuth();
+  const { t } = useLang();
   const { data } = useQuery({ ...statsQuery(), staleTime: 60_000 });
   const total = (data?.low_stock ?? 0) + (data?.expired ?? 0) + (data?.expiring_soon ?? 0);
   const to = canManage(role) ? "/inventory" : "/medicines";
   const rows = [
-    { label: "medicines low on stock", value: data?.low_stock ?? 0 },
-    { label: "expired batches still in stock", value: data?.expired ?? 0 },
-    { label: "batches expiring within 60 days", value: data?.expiring_soon ?? 0 },
+    { label: t("medicines low on stock", "টি ওষুধের স্টক কম"), value: data?.low_stock ?? 0 },
+    { label: t("expired batches still in stock", "টি মেয়াদোত্তীর্ণ ব্যাচ স্টকে আছে"), value: data?.expired ?? 0 },
+    { label: t("batches expiring within 60 days", "টি ব্যাচের মেয়াদ ৬০ দিনের মধ্যে শেষ হবে"), value: data?.expiring_soon ?? 0 },
   ];
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label="Alerts">
+        <Button variant="ghost" size="icon" className="relative" aria-label={t("Alerts", "সতর্কতা")}>
           <Bell className="size-5" />
           {total > 0 && (
             <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-5 text-destructive-foreground">
@@ -143,9 +147,9 @@ function Alerts() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72">
-        <div className="mb-2 text-sm font-semibold">Alerts</div>
+        <div className="mb-2 text-sm font-semibold">{t("Alerts", "সতর্কতা")}</div>
         {total === 0 ? (
-          <p className="text-sm text-muted-foreground">Everything looks good.</p>
+          <p className="text-sm text-muted-foreground">{t("Everything looks good.", "সবকিছু ঠিক আছে।")}</p>
         ) : (
           <ul className="grid gap-2 text-sm">
             {rows
@@ -167,6 +171,7 @@ function Alerts() {
 
 function TopBar() {
   const { user, role } = useAuth();
+  const { isBn, toggleLang, t } = useLang();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [q, setQ] = useState("");
@@ -192,12 +197,23 @@ function TopBar() {
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search medicine…"
-          aria-label="Search medicine"
+          placeholder={t("Search medicine…", "ওষুধ খুঁজুন…")}
+          aria-label={t("Search medicine", "ওষুধ খুঁজুন")}
           className="h-9 rounded-xl border-transparent bg-muted pl-9 text-sm sm:h-10"
         />
       </form>
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={toggleLang}
+          className="h-8 gap-1.5 rounded-full px-2.5 text-xs font-semibold"
+          aria-label={t("Switch to Bangla", "ইংরেজিতে পরিবর্তন করুন")}
+        >
+          <Languages className="size-3.5" />
+          <span>{isBn ? "EN" : "বাংলা"}</span>
+        </Button>
         <Alerts />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -213,17 +229,17 @@ function TopBar() {
             <DropdownMenuLabel>
               <div className="truncate">{user.name}</div>
               <div className="truncate text-xs font-normal text-muted-foreground">
-                {role ? ROLE_LABEL[role] : "No role"} · {user.email}
+                {role ? (isBn ? ROLE_BN[role] : ROLE_LABEL[role]) : t("No role", "রোল নেই")} · {user.email}
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link to="/settings">
-                <Settings className="size-4" /> Settings
+                <Settings className="size-4" /> {t("Settings", "সেটিংস")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void signOut()}>
-              <LogOut className="size-4" /> Sign out
+              <LogOut className="size-4" /> {t("Sign out", "সাইন আউট")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -234,13 +250,14 @@ function TopBar() {
 
 function MobileBottomNav() {
   const { role } = useAuth();
+  const { t } = useLang();
   const { setOpenMobile } = useSidebar();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const quickItems = [
-    { title: "Home", to: "/dashboard", icon: Home },
+    { title: t("Home", "হোম"), to: "/dashboard", icon: Home },
     { title: "POS", to: "/pos", icon: ShoppingCart },
-    { title: "Medicines", to: "/medicines", icon: Pill },
-    { title: "Sales", to: "/sales", icon: FileText },
+    { title: t("Medicines", "ওষুধ"), to: "/medicines", icon: Pill },
+    { title: t("Sales", "বিক্রয়"), to: "/sales", icon: FileText },
   ];
 
   if (!role) return null;
@@ -271,7 +288,7 @@ function MobileBottomNav() {
         className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
       >
         <Menu className="size-5" />
-        <span>More</span>
+        <span>{t("More", "আরো")}</span>
       </button>
     </nav>
   );

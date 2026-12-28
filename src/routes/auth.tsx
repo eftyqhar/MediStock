@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Languages } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { Field } from "@/components/page";
 import { Logo } from "@/components/logo";
 import { offlineDb } from "@/lib/offline-db";
 import { errMsg } from "@/lib/format";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -34,6 +36,7 @@ type Mode = "signin" | "signup";
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { isBn, toggleLang, t } = useLang();
   const [mode, setMode] = useState<Mode>("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -82,44 +85,60 @@ function AuthPage() {
         <Logo />
         <div>
           <h2 className="max-w-md text-4xl font-extrabold leading-tight text-white">
-            Smart Pharmacy.
+            {t("Smart Pharmacy.", "স্মার্ট ফার্মেসি।")}
             <br />
-            Smarter Management.
+            {t("Smarter Management.", "স্মার্টার ম্যানেজমেন্ট।")}
           </h2>
           <p className="mt-4 max-w-md text-sidebar-foreground/75">
-            Sell faster, never run out of stock, and catch expiring medicines before they cost you.
+            {t(
+              "Sell faster, never run out of stock, and catch expiring medicines before they cost you.",
+              "দ্রুত বিক্রি করুন, স্টক শেষ হওয়ার আগেই জানুন এবং মেয়াদোত্তীর্ণ হওয়ার আগে ওষুধ শনাক্ত করুন।",
+            )}
           </p>
         </div>
-        <p className="text-sm text-sidebar-foreground/60">Manage • Track • Grow</p>
+        <p className="text-sm text-sidebar-foreground/60">{t("Manage • Track • Grow", "পরিচালনা • ট্র্যাকিং • উন্নতি")}</p>
       </div>
 
-      <div className="flex items-center justify-center bg-background px-4 py-10">
+      <div className="relative flex items-center justify-center bg-background px-4 py-10">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={toggleLang}
+          className="absolute right-4 top-4 h-8 gap-1.5 rounded-full px-3 text-xs font-semibold"
+        >
+          <Languages className="size-3.5" />
+          <span>{isBn ? "English" : "বাংলা"}</span>
+        </Button>
         <div className="w-full max-w-sm">
           <div className="mb-6 rounded-xl bg-sidebar p-4 lg:hidden">
             <Logo />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Welcome to MediStock</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">{t("Welcome to MediStock", "MediStock-এ স্বাগতম")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Offline mode — the first account created becomes the Admin.
+            {t(
+              "Offline mode — the first account created becomes the Admin.",
+              "অফলাইন মোড — প্রথম তৈরি করা অ্যাকাউন্টটি অ্যাডমিন হবে।",
+            )}
           </p>
 
           <Tabs value={mode} onValueChange={(v) => setMode(v === "signup" ? "signup" : "signin")} className="mt-6">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">Sign in</TabsTrigger>
-              <TabsTrigger value="signup">Create account</TabsTrigger>
+              <TabsTrigger value="signin">{t("Sign in", "সাইন ইন")}</TabsTrigger>
+              <TabsTrigger value="signup">{t("Create account", "অ্যাকাউন্ট খুলুন")}</TabsTrigger>
             </TabsList>
           </Tabs>
 
           <form onSubmit={onSubmit} className="mt-5 grid gap-4">
             {mode === "signup" && (
-              <Field label="Full name" htmlFor="name">
+              <Field label={t("Full name", "পুরো নাম")} htmlFor="name">
                 <Input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
               </Field>
             )}
-            <Field label="Email" htmlFor="email">
+            <Field label={t("Email", "ইমেইল")} htmlFor="email">
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             </Field>
-            <Field label="Password" htmlFor="password">
+            <Field label={t("Password", "পাসওয়ার্ড")} htmlFor="password">
               <Input
                 id="password"
                 type="password"
@@ -129,7 +148,7 @@ function AuthPage() {
               />
             </Field>
             <Button type="submit" disabled={busy} className="h-10">
-              {mode === "signin" ? "Sign in" : "Create account"}
+              {mode === "signin" ? t("Sign in", "সাইন ইন") : t("Create account", "অ্যাকাউন্ট খুলুন")}
             </Button>
           </form>
         </div>

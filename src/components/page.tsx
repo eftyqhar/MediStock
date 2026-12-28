@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PAGE_BN, useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
@@ -11,11 +12,14 @@ export function PageHeader({
   description?: string;
   children?: ReactNode;
 }) {
+  const { isBn } = useLang();
+  const displayTitle = isBn ? (PAGE_BN[title] ?? title) : title;
+  const displayDesc = description && isBn ? (PAGE_BN[description] ?? description) : description;
   return (
     <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between print:hidden">
       <div className="min-w-0">
-        <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{displayTitle}</h1>
+        {displayDesc && <p className="mt-1 text-sm text-muted-foreground">{displayDesc}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>

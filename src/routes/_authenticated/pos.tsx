@@ -19,6 +19,7 @@ import { offlineDb as supabase } from "@/lib/offline-db";
 import { cartTotals, lineTotal, type CartLine } from "@/lib/cart";
 import { money, num } from "@/lib/format";
 import { pageHead } from "@/lib/head";
+import { useLang } from "@/lib/i18n";
 import { customersQuery, findByBarcode, medicinesQuery, type MedicineStock } from "@/lib/queries";
 
 const GRID = 24;
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/_authenticated/pos")({
 });
 
 function PointOfSale() {
+  const { t } = useLang();
   const navigate = useNavigate();
   const { run, busy } = useAction();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -122,7 +124,7 @@ function PointOfSale() {
 
   return (
     <div>
-      <PageHeader title="Point of Sale" description="Search or scan a medicine to add it to the cart." />
+      <PageHeader title={t("Point of Sale", "পয়েন্ট অব সেল")} description={t("Search or scan a medicine to add it to the cart.", "কার্টে যোগ করতে ওষুধ খুঁজুন বা বারকোড স্ক্যান করুন।")} />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_440px]">
         <Panel className="p-4">
           <form onSubmit={onScan} className="relative">
@@ -131,8 +133,8 @@ function PointOfSale() {
               ref={searchRef}
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              placeholder="Search medicine or scan barcode"
-              aria-label="Search medicine or scan barcode"
+              placeholder={t("Search medicine or scan barcode", "ওষুধ খুঁজুন বা বারকোড স্ক্যান করুন")}
+              aria-label={t("Search medicine or scan barcode", "ওষুধ খুঁজুন বা বারকোড স্ক্যান করুন")}
               className="h-11 pl-10 text-base sm:h-12"
             />
           </form>
@@ -150,7 +152,7 @@ function PointOfSale() {
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="font-bold text-primary">{money(m.selling_price)}</span>
                   <Pill tone={m.stock <= 0 ? "danger" : m.is_low ? "warning" : "success"}>
-                    {m.stock <= 0 ? "Out of stock" : `${m.stock} left`}
+                    {m.stock <= 0 ? t("Out of stock", "স্টক শেষ") : t(`${m.stock} left`, `${m.stock}টি বাকি`)}
                   </Pill>
                 </div>
               </button>
@@ -158,24 +160,24 @@ function PointOfSale() {
           </div>
           {results && results.rows.length === 0 && (
             <p className="py-12 text-center text-sm text-muted-foreground">
-              {q ? `No medicine matches "${q}".` : "No medicines yet. Add medicines and stock first."}
+              {q ? t(`No medicine matches "${q}".`, `"${q}" নামে কোনো ওষুধ পাওয়া যায়নি।`) : t("No medicines yet. Add medicines and stock first.", "এখনো কোনো ওষুধ নেই। প্রথমে ওষুধ ও স্টক যোগ করুন।")}
             </p>
           )}
         </Panel>
 
         <Panel className="flex flex-col self-start">
           <div className="flex items-center gap-2 border-b p-4 text-lg font-bold">
-            <ShoppingCart className="size-5 text-primary" /> Cart
-            <span className="ml-auto text-sm font-medium text-muted-foreground">{cart.length} items</span>
+            <ShoppingCart className="size-5 text-primary" /> {t("Cart", "কার্ট")}
+            <span className="ml-auto text-sm font-medium text-muted-foreground">{t(`${cart.length} items`, `${cart.length}টি আইটেম`)}</span>
           </div>
           <div className="max-h-[42vh] overflow-y-auto">
-            {cart.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">The cart is empty.</p>}
+            {cart.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">{t("The cart is empty.", "কার্ট খালি আছে।")}</p>}
             {cart.map((l) => (
               <div key={l.medicineId} className="border-b p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{l.name}</div>
-                    <div className="text-xs text-muted-foreground">{money(l.price)} each</div>
+                    <div className="text-xs text-muted-foreground">{money(l.price)} {t("each", "প্রতিটি")}</div>
                   </div>
                   <div className="shrink-0 font-bold">{money(lineTotal(l))}</div>
                 </div>
@@ -214,13 +216,13 @@ function PointOfSale() {
           </div>
 
           <div className="grid gap-3 p-4">
-            <Field label="Customer">
+            <Field label={t("Customer", "কাস্টমার")}>
               <Select value={customerId} onValueChange={setCustomerId}>
-                <SelectTrigger aria-label="Customer">
+                <SelectTrigger aria-label={t("Customer", "কাস্টমার")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="walk-in">Walk-in Customer</SelectItem>
+                  <SelectItem value="walk-in">{t("Walk-in Customer", "নগদ কাস্টমার")}</SelectItem>
                   {customers.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name} {c.phone ? `· ${c.phone}` : ""}
@@ -230,10 +232,10 @@ function PointOfSale() {
               </Select>
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Invoice discount (৳)" htmlFor="pos-discount">
+              <Field label={t("Invoice discount (৳)", "ইনভয়েস ডিসকাউন্ট (৳)")} htmlFor="pos-discount">
                 <Input id="pos-discount" type="number" min={0} step="0.01" value={discount} onChange={(e) => setDiscount(e.target.value)} />
               </Field>
-              <Field label="Amount paid (৳)" htmlFor="pos-paid">
+              <Field label={t("Amount paid (৳)", "পরিশোধিত টাকা (৳)")} htmlFor="pos-paid">
                 <Input
                   id="pos-paid"
                   type="number"
@@ -247,28 +249,28 @@ function PointOfSale() {
               </Field>
             </div>
             {walkIn ? (
-              <p className="text-xs text-muted-foreground">Walk-in sales are paid in full. Choose a customer to sell on due.</p>
+              <p className="text-xs text-muted-foreground">{t("Walk-in sales are paid in full. Choose a customer to sell on due.", "নগদ বিক্রয়ে সম্পূর্ণ টাকা পরিশোধ করতে হয়। বাকিতে বিক্রি করতে কাস্টমার নির্বাচন করুন।")}</p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                Due after this sale: {money(Math.max(0, totals.total - (paid === "" ? totals.total : num(paid))))}
+                {t("Due after this sale", "এই বিক্রয়ের পর বকেয়া")}: {money(Math.max(0, totals.total - (paid === "" ? totals.total : num(paid))))}
               </p>
             )}
             <dl className="grid gap-1 border-t pt-3 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Subtotal</dt>
+                <dt className="text-muted-foreground">{t("Subtotal", "সাবটোটাল")}</dt>
                 <dd>{money(totals.subtotal)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Discount</dt>
+                <dt className="text-muted-foreground">{t("Discount", "ডিসকাউন্ট")}</dt>
                 <dd>- {money(totals.discount)}</dd>
               </div>
               <div className="flex justify-between text-xl font-extrabold">
-                <dt>Total</dt>
+                <dt>{t("Total", "সর্বমোট")}</dt>
                 <dd>{money(totals.total)}</dd>
               </div>
             </dl>
             <Button size="lg" disabled={busy || cart.length === 0} onClick={() => void complete()}>
-              Complete Sale & Invoice
+              {t("Complete Sale & Invoice", "বিক্রয় সম্পন্ন ও ইনভয়েস")}
             </Button>
           </div>
         </Panel>

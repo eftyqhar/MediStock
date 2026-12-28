@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, Upload } from "lucide-react";
+import { Download, Languages, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { offlineDb as supabase } from "@/lib/offline-db";
 import { buildBackup, restoreBackup } from "@/lib/backup";
 import { isoDay } from "@/lib/format";
 import { pageHead } from "@/lib/head";
+import { ROLE_BN, useLang } from "@/lib/i18n";
 import { ROLE_LABEL } from "@/lib/roles";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 
 function Settings() {
   const { user, role } = Route.useRouteContext();
+  const { lang, setLang, isBn, t } = useLang();
   const { run, busy } = useAction();
   const [name, setName] = useState(user.name);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -65,36 +67,53 @@ function Settings() {
 
   return (
     <div className="grid max-w-3xl gap-5">
-      <PageHeader title="Settings" />
+      <PageHeader title={t("Settings", "সেটিংস")} />
       <Panel className="p-6">
-        <h2 className="text-lg font-bold">Your profile</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <Languages className="size-5 text-primary" /> {t("Language / ভাষা", "ভাষা / Language")}
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {user.email} · {role ? ROLE_LABEL[role] : "No role"}
+          {t("Choose your preferred display language.", "আপনার পছন্দের ভাষা নির্বাচন করুন।")}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button type="button" variant={lang === "en" ? "default" : "outline"} onClick={() => setLang("en")}>
+            English
+          </Button>
+          <Button type="button" variant={lang === "bn" ? "default" : "outline"} onClick={() => setLang("bn")}>
+            বাংলা
+          </Button>
+        </div>
+      </Panel>
+      <Panel className="p-6">
+        <h2 className="text-lg font-bold">{t("Your profile", "আপনার প্রোফাইল")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {user.email} · {role ? (isBn ? ROLE_BN[role] : ROLE_LABEL[role]) : t("No role", "রোল নেই")}
         </p>
         <form onSubmit={saveName} className="mt-4 flex flex-wrap items-end gap-3">
-          <Field label="Full name" htmlFor="s-name" className="min-w-60 flex-1">
+          <Field label={t("Full name", "পুরো নাম")} htmlFor="s-name" className="min-w-60 flex-1">
             <Input id="s-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Button type="submit" disabled={busy}>
-            Save
+            {t("Save", "সেভ করুন")}
           </Button>
         </form>
       </Panel>
 
       {role === "admin" && (
         <Panel className="p-6">
-          <h2 className="text-lg font-bold">Backup & Restore</h2>
+          <h2 className="text-lg font-bold">{t("Backup & Restore", "ব্যাকআপ ও রিস্টোর")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Download a file with all your medicines, stock, suppliers, customers, purchases and sales. Restoring
-            a file brings back your medicines, categories, suppliers and customers; it never deletes anything
-            and does not change stock, sales or purchases.
+            {t(
+              "Download a file with all your medicines, stock, suppliers, customers, purchases and sales. Restoring a file brings back your medicines, categories, suppliers and customers; it never deletes anything and does not change stock, sales or purchases.",
+              "আপনার সব ওষুধ, স্টক, সাপ্লায়ার, কাস্টমার, পারচেজ এবং সেলসের তথ্য একটি ফাইলে ডাউনলোড করুন। ফাইল থেকে রিস্টোর করলে ওষুধ, ক্যাটাগরি, সাপ্লায়ার ও কাস্টমার ফিরে আসবে; এটি কোনো কিছু মুছবে না।",
+            )}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button onClick={() => void download()} disabled={busy}>
-              <Download className="size-4" /> Download backup
+              <Download className="size-4" /> {t("Download backup", "ব্যাকআপ ডাউনলোড")}
             </Button>
             <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}>
-              <Upload className="size-4" /> Restore from file
+              <Upload className="size-4" /> {t("Restore from file", "ফাইল থেকে রিস্টোর")}
             </Button>
             <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" aria-label="Backup file" onChange={(e) => void restore(e)} />
           </div>
